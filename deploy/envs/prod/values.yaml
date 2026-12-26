@@ -1,7 +1,7 @@
 # The tag changes only through a reviewed pull request.
 environment: prod
 image:
-  tag: sha-0569c46
+  tag: sha-fdab859
 
 autoscaling:
   enabled: true
