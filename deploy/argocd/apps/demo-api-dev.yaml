@@ -1,0 +1,26 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: demo-api-dev
+  namespace: argocd
+spec:
+  project: demo-api
+  source:
+    repoURL: https://github.com/sulaimaangit/gitops-kubernetes.git
+    targetRevision: main
+    path: deploy/chart
+    helm:
+      releaseName: demo-api
+      valueFiles: [../envs/dev/values.yaml]
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: demo-dev
+  syncPolicy:
+    automated:
+      prune: true      # delete what git no longer has
+      selfHeal: true   # undo changes made by hand
+    syncOptions: [CreateNamespace=true]
+    managedNamespaceMetadata:
+      labels:
+        # Kubernetes itself refuses pods that run as root or ask for extra rights.
+        pod-security.kubernetes.io/enforce: restricted

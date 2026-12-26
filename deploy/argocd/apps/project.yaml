@@ -1,0 +1,16 @@
+# Limits what the demo-api applications may do: this repository only, these two namespaces
+# only, and no cluster-wide objects apart from the namespaces themselves.
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: demo-api
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"   # before the applications that use it
+spec:
+  sourceRepos: [https://github.com/sulaimaangit/gitops-kubernetes.git]
+  destinations:
+    - { server: https://kubernetes.default.svc, namespace: demo-dev }
+    - { server: https://kubernetes.default.svc, namespace: demo-prod }
+  clusterResourceWhitelist:
+    - { group: "", kind: Namespace }
