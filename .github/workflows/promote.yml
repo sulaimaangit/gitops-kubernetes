@@ -1,0 +1,30 @@
+# Opens a pull request that gives prod the image dev is running. Merging it is the release.
+# Needs Settings > Actions > General > "Allow GitHub Actions to create pull requests".
+name: Promote to prod
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  promote:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Open the pull request
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          tag=$(sed -nE 's/^ *tag: *//p' deploy/envs/dev/values.yaml)
+          sed -i -E "s/^( *tag: ).*/\1$tag/" deploy/envs/prod/values.yaml
+          if git diff --quiet; then echo "prod already runs $tag"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "promote-$tag"
+          git commit -am "Deploy $tag to prod"
+          git push -u origin "promote-$tag"
+          gh pr create --title "Deploy $tag to prod" --body "Gives prod the image that dev is running now. To undo it after merging, revert the merge commit."
