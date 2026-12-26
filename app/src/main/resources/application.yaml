@@ -1,0 +1,21 @@
+spring:
+  application:
+    name: demo-api
+  main:
+    banner-mode: "off"
+  lifecycle:
+    timeout-per-shutdown-phase: 20s   # finish running requests before stopping
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      probes:
+        enabled: true
+
+demo:
+  version: ${APP_VERSION:local}
+  environment: ${APP_ENVIRONMENT:local}
