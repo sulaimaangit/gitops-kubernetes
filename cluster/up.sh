@@ -16,7 +16,8 @@ kubectl apply -n argocd --server-side --force-conflicts \
 kubectl patch configmap argocd-cm -n argocd --type merge \
   -p '{"data":{"timeout.reconciliation":"60s","timeout.reconciliation.jitter":"0s"}}'
 kubectl rollout restart -n argocd statefulset/argocd-application-controller deployment/argocd-repo-server
-kubectl wait -n argocd --for=condition=Available deployment --all --timeout=300s
+# The first run has to download the images, which is slow on a home connection.
+kubectl wait -n argocd --for=condition=Available deployment --all --timeout=900s
 
 kubectl apply -f deploy/argocd/root.yaml
 echo "Done. Follow along with: kubectl get applications -n argocd -w"
