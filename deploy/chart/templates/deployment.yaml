@@ -1,0 +1,82 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: demo-api
+  labels: {{- include "demo-api.labels" . | nindent 4 }}
+spec:
+  {{- if not .Values.autoscaling.enabled }}
+  # Left out when autoscaling is on. Otherwise Argo CD and the autoscaler would keep
+  # overwriting each other's number.
+  replicas: {{ .Values.replicas }}
+  {{- end }}
+  revisionHistoryLimit: 5
+  minReadySeconds: 5
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0   # never drop below the wanted number of pods
+      maxSurge: 1
+  selector:
+    matchLabels: {{- include "demo-api.selector" . | nindent 6 }}
+  template:
+    metadata:
+      labels: {{- include "demo-api.labels" . | nindent 8 }}
+    spec:
+      automountServiceAccountToken: false   # the API never calls Kubernetes
+      # Enough for the 5 s pause below plus the 20 s the app allows for running requests.
+      terminationGracePeriodSeconds: 30
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: ScheduleAnyway
+          labelSelector:
+            matchLabels: {{- include "demo-api.selector" . | nindent 14 }}
+      containers:
+        - name: api
+          image: "{{ .Values.image.repository }}:{{ required "image.tag is required" .Values.image.tag }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          env:
+            - name: APP_ENVIRONMENT
+              value: {{ required "environment is required" .Values.environment | quote }}
+          ports:
+            - name: http
+              containerPort: 8080
+          # Holds back the other two probes while the JVM starts: up to 60 s.
+          startupProbe:
+            httpGet: { path: /actuator/health/liveness, port: http }
+            periodSeconds: 2
+            failureThreshold: 30
+          # Failing takes the pod out of the Service, and does not restart it.
+          readinessProbe:
+            httpGet: { path: /actuator/health/readiness, port: http }
+            periodSeconds: 5
+            timeoutSeconds: 2
+            failureThreshold: 2
+          # Failing restarts the pod, so it is slower to react.
+          livenessProbe:
+            httpGet: { path: /actuator/health/liveness, port: http }
+            periodSeconds: 10
+            timeoutSeconds: 2
+            failureThreshold: 3
+          lifecycle:
+            preStop:
+              # Keep serving while the cluster stops sending new requests here. Without this
+              # pause, some requests reach a pod that has already closed its port.
+              sleep: { seconds: 5 }
+          resources: {{- toYaml .Values.resources | nindent 12 }}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: tmp   # Tomcat needs a writable folder
+          emptyDir:
+            sizeLimit: 64Mi

@@ -1,0 +1,5 @@
+apiVersion: v2
+name: demo-api
+description: The demo API with probes, limits, autoscaling and network rules
+type: application
+version: 0.1.0

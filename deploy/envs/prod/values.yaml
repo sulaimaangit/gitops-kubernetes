@@ -1,0 +1,10 @@
+# The tag changes only through a reviewed pull request.
+environment: prod
+image:
+  tag: local-1
+
+autoscaling:
+  enabled: true
+
+disruptionBudget:
+  enabled: true

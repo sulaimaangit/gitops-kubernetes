@@ -1,0 +1,31 @@
+# Defaults shared by every environment. deploy/envs/<name>/values.yaml changes them.
+
+image:
+  repository: ghcr.io/sulaimaangit/gitops-kubernetes/demo-api
+  tag: ""   # required; CI writes it into the environment's file
+  pullPolicy: IfNotPresent
+
+environment: ""   # required; shown by /api/version
+
+# Used only when autoscaling is off.
+replicas: 1
+
+autoscaling:
+  enabled: false
+  minReplicas: 2
+  maxReplicas: 6
+  targetCPUPercent: 70   # of the CPU request below
+
+resources:
+  requests:
+    cpu: 250m
+    memory: 256Mi
+  limits:
+    cpu: "1"   # well above the request, because the JVM needs the extra to start quickly
+    memory: 384Mi
+
+# Keeps this many pods running while a node is drained. Off for a single replica, where it
+# would block the drain forever.
+disruptionBudget:
+  enabled: false
+  minAvailable: 1
