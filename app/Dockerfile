@@ -16,7 +16,7 @@ COPY --from=build /out/app.jar app.jar
 RUN java -XX:ArchiveClassesAtExit=app.jsa -Dspring.context.exit=onRefresh -jar app.jar >/dev/null
 # A numeric user lets Kubernetes check that the container is not running as root.
 USER 10001:10001
-EXPOSE 8080
+EXPOSE 8080 8081
 # Last, because it changes on every build and would invalidate the layers above.
 ARG APP_VERSION=local
 ENV APP_VERSION=$APP_VERSION

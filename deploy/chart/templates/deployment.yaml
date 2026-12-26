@@ -45,20 +45,22 @@ spec:
           ports:
             - name: http
               containerPort: 8080
+            - name: health   # separate, so checks still answer when the API is busy
+              containerPort: 8081
           # Holds back the other two probes while the JVM starts: up to 60 s.
           startupProbe:
-            httpGet: { path: /actuator/health/liveness, port: http }
+            httpGet: { path: /actuator/health/liveness, port: health }
             periodSeconds: 2
             failureThreshold: 30
           # Failing takes the pod out of the Service, and does not restart it.
           readinessProbe:
-            httpGet: { path: /actuator/health/readiness, port: http }
+            httpGet: { path: /actuator/health/readiness, port: health }
             periodSeconds: 5
             timeoutSeconds: 2
             failureThreshold: 2
           # Failing restarts the pod, so it is slower to react.
           livenessProbe:
-            httpGet: { path: /actuator/health/liveness, port: http }
+            httpGet: { path: /actuator/health/liveness, port: health }
             periodSeconds: 10
             timeoutSeconds: 2
             failureThreshold: 3

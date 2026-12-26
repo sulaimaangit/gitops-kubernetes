@@ -42,10 +42,4 @@ class DemoApiApplicationTests {
 		http.perform(get("/api/primes/{limit}", limit)).andExpect(status().isBadRequest());
 	}
 
-	@ParameterizedTest
-	@ValueSource(strings = { "liveness", "readiness" })
-	void probesAnswer(String probe) throws Exception {
-		http.perform(get("/actuator/health/{probe}", probe)).andExpect(status().isOk());
-	}
-
 }

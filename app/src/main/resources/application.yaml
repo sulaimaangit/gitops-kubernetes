@@ -7,6 +7,10 @@ spring:
     timeout-per-shutdown-phase: 20s   # finish running requests before stopping
 
 management:
+  # Health checks get their own port and threads. On the main port they queue behind normal
+  # requests, so a pod that is only busy looks dead and gets taken out or restarted.
+  server:
+    port: 8081
   endpoints:
     web:
       exposure:
