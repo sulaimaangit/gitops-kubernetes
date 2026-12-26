@@ -8,7 +8,10 @@ RUN --mount=type=cache,target=/root/.m2 sh ./mvnw -q -B package -DskipTests \
  && java -Djarmode=tools -jar target/*.jar extract --destination /out \
  && mv /out/*.jar /out/app.jar
 
-FROM eclipse-temurin:21-jre-alpine
+FROM eclipse-temurin:21-jre-alpine AS runtime
+# Security fixes that came out after the base image was built. CI never caches this stage, so
+# every release gets the latest ones.
+RUN apk upgrade --no-cache
 WORKDIR /app
 COPY --from=build /out/lib lib
 COPY --from=build /out/app.jar app.jar

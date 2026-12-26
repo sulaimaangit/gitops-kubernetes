@@ -70,6 +70,7 @@ jobs:
           load: true   # keep it here until the scan has passed
           tags: ${{ env.IMAGE }}:${{ steps.tag.outputs.tag }}
           build-args: APP_VERSION=${{ steps.tag.outputs.tag }}
+          no-cache-filters: runtime   # its system updates must be fresh every time
           cache-from: type=gha
           cache-to: type=gha,mode=max
       - name: Scan
