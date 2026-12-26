@@ -23,4 +23,7 @@ EXPOSE 8080 8081
 # Last, because it changes on every build and would invalidate the layers above.
 ARG APP_VERSION=local
 ENV APP_VERSION=$APP_VERSION
+# Links the published image to its code on GitHub.
+LABEL org.opencontainers.image.source=https://github.com/sulaimaangit/gitops-kubernetes \
+      org.opencontainers.image.version=$APP_VERSION
 ENTRYPOINT ["java", "-XX:SharedArchiveFile=app.jsa", "-XX:MaxRAMPercentage=70", "-jar", "app.jar"]
