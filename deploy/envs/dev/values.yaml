@@ -1,4 +1,4 @@
 # CI updates the tag on every merge to main, and Argo CD deploys it.
 environment: dev
 image:
-  tag: sha-fdab859
+  tag: sha-8377e17
