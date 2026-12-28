@@ -82,7 +82,7 @@ git push
 ## Design decisions
 
 - **Health checks have their own port.** They used to share one with the API and waited in the same queue. Under load, a pod that was only busy looked dead, lost its traffic, and pushed the rest onto its neighbour. A load test showed this.
-- **Tags name a commit, never `latest`.** `sha-0569c46` says exactly what is running, and going back means naming an older one.
+- **Tags name a commit, never `latest`.** `sha-8377e17` says exactly what is running, and going back means naming an older one.
 - **The scan runs before publishing.** The very first run stopped here, with 19 serious findings in the base image's system packages. The image now installs their fixes, and that step is never cached.
 - **Settings live next to the code.** One repository is easier to follow for one service. With several teams, the `deploy` folder would get its own, with its own permissions.
 - **The chart leaves out `replicas` when autoscaling is on.** Otherwise Argo CD and the autoscaler would keep undoing each other.
